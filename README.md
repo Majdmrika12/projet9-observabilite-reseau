@@ -91,21 +91,31 @@ Le trafic de fond est calibré pour occuper **~20 % de la capacité des liens** 
 
 ## 4. Guide de Déploiement Rapide (Pour l'Équipe)
 
+Prérequis : une machine Linux (ou GitHub Codespaces) avec Docker et Containerlab.
+
     # 1. Cloner le dépôt
-    git clone https://github.com//projet9-observabilite-reseau.git
+    git clone https://github.com/Ahmedzaafouri/projet9-observabilite-reseau.git
     cd projet9-observabilite-reseau
 
-    # 2. Créer les bridges Linux et déployer la topologie Containerlab
-    ./setup_bridges.sh
+    # 2. Créer les bridges SW-LAN / SW-DMZ (+ règles iptables), puis déployer
+    sudo ./setup_bridges.sh
     sudo containerlab deploy -t projet9.clab.yml
 
-    # 3. Démarrer les services (Web, DNS) et le trafic de fond
-    ./init_services.sh
+    # 3. Démarrer les services (Web, DNS), attendre OSPF, lancer le trafic de fond
+    sudo ./init_services.sh
 
-    # 4. Contrôler le trafic de fond à tout moment
-    ./traffic_control.sh status   # Vérifier les processus actifs
-    ./traffic_control.sh stop     # Arrêter le trafic de fond
-    ./traffic_control.sh start    # Relancer le trafic de fond
+    # 4. Vérifier automatiquement que tout fonctionne (13 tests)
+    sudo ./verify.sh
 
-    # 5. Détruire le laboratoire en fin de session
+    # 5. Contrôler le trafic de fond à tout moment
+    sudo ./traffic_control.sh status   # Vérifier les processus actifs
+    sudo ./traffic_control.sh stop     # Arrêter le trafic de fond
+    sudo ./traffic_control.sh start    # Relancer le trafic de fond
+
+    # 6. Détruire le laboratoire en fin de session
     sudo containerlab destroy -t projet9.clab.yml --cleanup
+    sudo ./setup_bridges.sh down
+
+> **Note :** Docker met la chaîne `FORWARD` d'iptables en `policy DROP`. Sans les règles ajoutées
+> par `setup_bridges.sh`, le trafic IPv4 qui traverse SW-LAN et SW-DMZ est bloqué (seul l'IPv6 passe).
+> Le dossier `clab-projet9/` est généré au déploiement et ne doit pas être versionné (voir `.gitignore`).

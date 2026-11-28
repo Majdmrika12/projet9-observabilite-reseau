@@ -18,9 +18,10 @@ topology:
       binds:
         - configs/r-core/daemons:/etc/frr/daemons
         - configs/r-core/frr.conf:/etc/frr/frr.conf
+        - configs/r-core/vtysh.conf:/etc/frr/vtysh.conf
       exec:
-        - tc qdisc replace dev eth1 root tbf rate 100mbit burst 256kb latency 400ms
-        - tc qdisc replace dev eth2 root tbf rate 100mbit burst 256kb latency 400ms
+        - tc qdisc replace dev eth1 root tbf rate 100mbit burst 256kb latency 50ms
+        - tc qdisc replace dev eth2 root tbf rate 100mbit burst 256kb latency 50ms
 
     r-lan:
       kind: linux
@@ -33,9 +34,10 @@ topology:
       binds:
         - configs/r-lan/daemons:/etc/frr/daemons
         - configs/r-lan/frr.conf:/etc/frr/frr.conf
+        - configs/r-lan/vtysh.conf:/etc/frr/vtysh.conf
       exec:
-        - tc qdisc replace dev eth1 root tbf rate 100mbit burst 256kb latency 400ms
-        - tc qdisc replace dev eth2 root tbf rate 100mbit burst 256kb latency 400ms
+        - tc qdisc replace dev eth1 root tbf rate 100mbit burst 256kb latency 50ms
+        - tc qdisc replace dev eth2 root tbf rate 100mbit burst 256kb latency 50ms
 
     r-dmz:
       kind: linux
@@ -48,9 +50,10 @@ topology:
       binds:
         - configs/r-dmz/daemons:/etc/frr/daemons
         - configs/r-dmz/frr.conf:/etc/frr/frr.conf
+        - configs/r-dmz/vtysh.conf:/etc/frr/vtysh.conf
       exec:
-        - tc qdisc replace dev eth1 root tbf rate 100mbit burst 256kb latency 400ms
-        - tc qdisc replace dev eth2 root tbf rate 100mbit burst 256kb latency 400ms
+        - tc qdisc replace dev eth1 root tbf rate 100mbit burst 256kb latency 50ms
+        - tc qdisc replace dev eth2 root tbf rate 100mbit burst 256kb latency 50ms
 
     # --- LINUX BRIDGES ---
     sw-lan:

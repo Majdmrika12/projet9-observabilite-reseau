@@ -1,5 +1,6 @@
 #!/bin/bash
 set -e
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 
 echo "1. Configuring SRV-WEB (HTTP port 80 + iperf3)..."
 docker exec clab-projet9-srv-web dd if=/dev/urandom of=/tmp/index.html bs=1M count=1 2>/dev/null
@@ -36,7 +37,7 @@ zone "entreprise.local" {
 };
 EOC
 cat << "EOC" > /etc/bind/db.entreprise.local
-\$TTL 60
+$TTL 60
 @   IN  SOA ns1.entreprise.local. admin.entreprise.local. (
         2026111701 3600 900 604800 60 )
 @           IN  NS      ns1.entreprise.local.
@@ -48,8 +49,17 @@ intranet    IN  A       10.10.3.10
 intranet    IN  AAAA    2001:db8:10:3::10
 EOC
 printf "include \"/etc/bind/named.conf.options\";\ninclude \"/etc/bind/named.conf.local\";\n" > /etc/bind/named.conf
+named-checkzone entreprise.local /etc/bind/db.entreprise.local
 kill -HUP $(pidof named)
 '
 
-echo "3. Starting background traffic..."
-~/Desktop/projet9/traffic_control.sh start
+echo "3. Waiting for OSPF adjacencies (up to 2 min)..."
+for i in $(seq 1 24); do
+  n=$(docker exec clab-projet9-r-core vtysh -c "show ip ospf neighbor" 2>/dev/null | grep -c Full || true)
+  [ "${n:-0}" -ge 2 ] && { echo "   OSPF ready."; break; }
+  sleep 5
+done
+[ "${n:-0}" -ge 2 ] || echo "   WARNING: OSPF not Full yet, traffic may fail at first."
+
+echo "4. Starting background traffic..."
+"$SCRIPT_DIR/traffic_control.sh" start
